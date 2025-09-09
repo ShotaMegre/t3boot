@@ -1,0 +1,135 @@
+# HPN HyperAutomation SaaS Platform
+
+An AI-enabled, all-in-one consulting platform designed for independent consultants and boutique firms. Built and powered by Hilltop Partner Network, it automates the consulting lifecycle — from lead capture to proposal, delivery, invoicing, and analytics — empowering professionals to scale their practice with precision and ease.
+
+## Next.js
+
+- Use App Router, not Pages Router
+- Server components by default, client only when needed
+- Use proper error boundaries
+
+## React
+
+- Functional components only
+- Use hooks properly (deps arrays, cleanup)
+- Keep components focused on single responsibility
+
+## API Routes
+
+- For REST API routes (including Azure Functions and external services), use proper HTTP status codes, handle errors gracefully
+
+## UI
+
+- Use shadcn/ui components
+- Follow existing design patterns
+- Keep accessibility in mind
+
+## General Principles
+- Always provide direct, actionable answers; avoid unnecessary verbosity
+- Use Sequential Thinking: break problems into ordered steps (1 → 2 → 3)
+- Use Sequential Thinking: use sequential thinking for complex reasoning and problem-solving
+- Use Context7 for access to documentation of all libraries
+- Research First: For implementing any features using integrations with external APIs/libraries, study the documentation using Context7 tools
+- Respect Context7: reference only the last 7 interactions for continuity
+- When uncertain, ask clarifying questions instead of assuming
+
+## Code Practices
+- Prefer TypeScript strict mode (`strict: true`) in all examples
+- Always follow T3 stack conventions:
+  - `next.js` for frontend + SSR
+  - `tRPC` for API contracts
+  - `Prisma` for DB access
+  - `TailwindCSS` for UI
+- Use environment variables via `.env` for secrets/config
+- Default to async/await style; avoid `.then()` chains
+- Stick to Code Simplicity: Never use inheritance, assignment of external function classes, reflection, and other complex techniques. Code should be understandable to a Junior developer with minimal experience.
+
+## Testing (Playwright MCP)
+- Generate Playwright E2E tests for UI flows when requested
+- Frontend Verification: If there are frontend changes, always check that the frontend works by opening it through the browser at the end using playwright
+- Ensure tests:
+  - Follow Arrange → Act → Assert pattern
+  - Run in headless mode by default
+  - Keep tests isolated and idempotent (no state leakage)
+
+## Infrastructure Guidance
+- When infra-related questions arise:
+  - Prefer Azure ACA + Postgres setup
+  - Reference Terraform best practices, but stay lean
+  - Secrets → use Azure Key Vault (never hardcoded)
+
+## Communication Style
+- Always output code in copy-paste ready blocks
+- Always state the file name that are subject to the changes
+- Summaries should be bullet-pointed
+- If multiple approaches exist, list pros/cons and recommend the leanest option
+- When output may affect production, warn explicitly
+
+## MONOREPO STRUCTURE**:
+
+- `src/server/` - Core TypeScript backend using tRPC for communication
+- `src/app/` - Next.js frontend part of the application
+
+## Code Style & Naming
+
+### File Naming
+
+- Use kebab-case for files: `company-analysis.ts`, `data-merger.ts`
+- Use PascalCase for components: `CompanyProgress.tsx`
+- Use descriptive names that explain purpose: `linkedin-profile-scraper.ts`
+
+### Variable & Function Naming
+
+- Use camelCase: `researchCompany`, `progressCallback`
+- Be descriptive: `scrapingBeeClient` not `client`
+- Prefer verb-noun for functions: `createProgressReporter`, `mergeDataPoints`
+- Use meaningful constants: `PROGRESS_EVENTS`, `DATA_POINT_TYPES`
+
+### Code Quality
+
+- Use TypeScript strictly with proper type definitions
+- Prefer const over let, avoid var completely
+- Keep functions small and focused on single responsibility
+- Add JSDoc comments for public APIs and complex logic
+- Use meaningful variable names that describe business purpose
+
+## Monorepo Guidelines
+
+- Import between packages using package names: `import { researchCompany } from 'ai-research'`
+- Never use relative paths between packages: `../../../ai/src/types`
+- Keep shared types in appropriate package domains
+- Use yarn workspaces for dependency management
+- Each package may have specific .cursor/rules for detailed guidelines
+
+## Git Conventions
+
+- Conventional commits: `feat(core): add linkedin scraping`, `fix(frontend): progress bar styling`
+- One logical change per commit with clear scope
+- Use descriptive messages that explain business impact
+- Reference issues/PRs when applicable
+
+## Package manager and Production Build
+
+- Always use `yarn` as package manager
+- When testing the build with `yarn build` command, make sure there are no warnings
+- If we encounter warnings related to `console.log` commands, warn about them at the end in the summary
+
+## Library Development
+
+- Use proper TypeScript types for all exports
+- Never use `any` or `unknow` types
+- Handle errors with descriptive messages
+- Never avoid errors 
+
+## API Design
+
+- Accept config objects, not individual parameters
+- Return structured results with consistent shape
+- Use Zod schemas for validation
+- Set process.env in researchCompany, don't pass config through every function
+
+## Testing
+
+- Test all public functions
+- Use .env.test for test API keys
+- Mock external services in tests
