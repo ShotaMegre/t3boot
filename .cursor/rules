@@ -52,6 +52,15 @@ An AI-enabled, all-in-one consulting platform designed for independent consultan
   - Run in headless mode by default
   - Keep tests isolated and idempotent (no state leakage)
 
+## Testing (Unit & Integration)
+- Follow Test-Driven Development (TDD) strategy:
+  - Write tests first before implementing functionality
+  - Keep tests small and focused on business requirements
+  - Refactor code only with passing tests
+- Test all public functions
+- Use `.env.test` for test API keys
+- Mock external services in tests
+
 ## Infrastructure Guidance
 - When infra-related questions arise:
   - Prefer Azure ACA + Postgres setup

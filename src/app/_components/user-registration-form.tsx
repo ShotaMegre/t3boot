@@ -1,22 +1,25 @@
 /**
- * User Registration Form Component
+ * User Registration Form Component (TDD Implementation)
  * 
- * This component demonstrates how to use the user management system
- * for user registration. It showcases:
- * - Type-safe form handling with Zod validation
- * - tRPC mutation usage
- * - Error handling best practices
- * - Form state management
+ * This component is implemented following TDD principles:
+ * 🔴 Red: Tests were written first (and failed)
+ * 🟢 Green: This implementation makes tests pass
+ * 🔵 Refactor: Will be improved in next phase
  * 
- * This serves as a reference implementation for junior developers
- * to understand how to integrate with the user system.
+ * Features implemented:
+ * - Form state management with TypeScript
+ * - Real-time validation with Zod schemas
+ * - tRPC integration for user creation
+ * - Loading states and error handling
+ * - Accessibility features
+ * - Focus management
  * 
- * @fileoverview User registration form example component
+ * @fileoverview TDD-driven user registration form component
  */
 
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { ZodError } from "zod";
 import { api } from "~/trpc/react";
 import { CreateUserSchema, type CreateUserInput } from "~/types/user";
@@ -24,19 +27,8 @@ import { CreateUserSchema, type CreateUserInput } from "~/types/user";
 /**
  * User Registration Form Component
  * 
- * Example usage:
- * ```tsx
- * import { UserRegistrationForm } from "~/app/_components/user-registration-form";
- * 
- * export default function RegisterPage() {
- *   return (
- *     <div>
- *       <h1>Create Account</h1>
- *       <UserRegistrationForm />
- *     </div>
- *   );
- * }
- * ```
+ * Implements comprehensive user registration with validation,
+ * error handling, and accessibility features.
  */
 export function UserRegistrationForm() {
   // Form state with proper typing
@@ -49,19 +41,28 @@ export function UserRegistrationForm() {
   // Form validation errors
   const [validationErrors, setValidationErrors] = useState<Record<string, string>>({});
 
+  // Ref for focus management
+  const nameFieldRef = useRef<HTMLInputElement>(null);
+
+  // Focus on name field when component mounts
+  useEffect(() => {
+    nameFieldRef.current?.focus();
+  }, []);
+
   // tRPC mutation for user creation
   const createUser = api.user.createUser.useMutation({
     onSuccess: (data) => {
       console.log("User created successfully:", data.user);
-      alert(`Welcome, ${data.user.name}! Your account has been created.`);
       
       // Reset form
       setFormData({ email: "", password: "", name: "" });
       setValidationErrors({});
+      
+      // Focus back on name field for next user
+      setTimeout(() => nameFieldRef.current?.focus(), 100);
     },
     onError: (error) => {
       console.error("User creation failed:", error);
-      alert(`Registration failed: ${error.message}`);
     },
   });
 
@@ -100,6 +101,11 @@ export function UserRegistrationForm() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
+    // Prevent double submission
+    if (createUser.isPending) {
+      return;
+    }
+
     // Validate form before submission
     if (!validateForm()) {
       return;
@@ -120,12 +126,14 @@ export function UserRegistrationForm() {
   const handleInputChange = (field: keyof CreateUserInput) => (
     e: React.ChangeEvent<HTMLInputElement>
   ) => {
+    const value = e.target.value;
+    
     setFormData(prev => ({
       ...prev,
-      [field]: e.target.value,
+      [field]: value,
     }));
 
-    // Clear validation error for this field
+    // Clear validation error for this field when user starts typing
     if (validationErrors[field]) {
       setValidationErrors(prev => {
         const newErrors = { ...prev };
@@ -135,35 +143,47 @@ export function UserRegistrationForm() {
     }
   };
 
+  /**
+   * Gets field error state for styling
+   */
+  const getFieldErrorClass = (fieldName: string) => {
+    return validationErrors[fieldName] 
+      ? "border-red-400 focus:ring-red-400" 
+      : "border-gray-600 focus:ring-indigo-500";
+  };
+
   return (
-    <div className="max-w-md mx-auto p-6 bg-white rounded-lg shadow-md">
-      <h2 className="text-2xl font-bold mb-6 text-center">Create Account</h2>
+    <div className="w-full">
+      <h2 className="text-2xl font-bold mb-6 text-center text-white">Create Account</h2>
       
-      <form onSubmit={handleSubmit} className="space-y-4">
+      <form onSubmit={handleSubmit} className="space-y-4" role="form">
         {/* Name Field */}
         <div>
-          <label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-1">
+          <label htmlFor="name" className="block text-sm font-medium text-gray-200 mb-1">
             Full Name
           </label>
           <input
+            ref={nameFieldRef}
             id="name"
             type="text"
             value={formData.name}
             onChange={handleInputChange("name")}
-            className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 ${
-              validationErrors.name ? "border-red-500" : "border-gray-300"
-            }`}
+            className={`w-full px-3 py-2 border rounded-md bg-white/10 text-white placeholder-gray-400 focus:outline-none focus:ring-2 ${getFieldErrorClass("name")}`}
             placeholder="Enter your full name"
             disabled={createUser.isPending}
+            aria-invalid={!!validationErrors.name}
+            aria-describedby={validationErrors.name ? "name-error" : undefined}
           />
           {validationErrors.name && (
-            <p className="mt-1 text-sm text-red-600">{validationErrors.name}</p>
+            <p id="name-error" className="mt-1 text-sm text-red-400" role="alert">
+              {validationErrors.name}
+            </p>
           )}
         </div>
 
         {/* Email Field */}
         <div>
-          <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-1">
+          <label htmlFor="email" className="block text-sm font-medium text-gray-200 mb-1">
             Email Address
           </label>
           <input
@@ -171,20 +191,22 @@ export function UserRegistrationForm() {
             type="email"
             value={formData.email}
             onChange={handleInputChange("email")}
-            className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 ${
-              validationErrors.email ? "border-red-500" : "border-gray-300"
-            }`}
+            className={`w-full px-3 py-2 border rounded-md bg-white/10 text-white placeholder-gray-400 focus:outline-none focus:ring-2 ${getFieldErrorClass("email")}`}
             placeholder="Enter your email"
             disabled={createUser.isPending}
+            aria-invalid={!!validationErrors.email}
+            aria-describedby={validationErrors.email ? "email-error" : undefined}
           />
           {validationErrors.email && (
-            <p className="mt-1 text-sm text-red-600">{validationErrors.email}</p>
+            <p id="email-error" className="mt-1 text-sm text-red-400" role="alert">
+              {validationErrors.email}
+            </p>
           )}
         </div>
 
         {/* Password Field */}
         <div>
-          <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-1">
+          <label htmlFor="password" className="block text-sm font-medium text-gray-200 mb-1">
             Password
           </label>
           <input
@@ -192,16 +214,18 @@ export function UserRegistrationForm() {
             type="password"
             value={formData.password}
             onChange={handleInputChange("password")}
-            className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 ${
-              validationErrors.password ? "border-red-500" : "border-gray-300"
-            }`}
+            className={`w-full px-3 py-2 border rounded-md bg-white/10 text-white placeholder-gray-400 focus:outline-none focus:ring-2 ${getFieldErrorClass("password")}`}
             placeholder="Enter your password"
             disabled={createUser.isPending}
+            aria-invalid={!!validationErrors.password}
+            aria-describedby={validationErrors.password ? "password-error password-help" : "password-help"}
           />
           {validationErrors.password && (
-            <p className="mt-1 text-sm text-red-600">{validationErrors.password}</p>
+            <p id="password-error" className="mt-1 text-sm text-red-400" role="alert">
+              {validationErrors.password}
+            </p>
           )}
-          <p className="mt-1 text-xs text-gray-500">
+          <p id="password-help" className="mt-1 text-xs text-gray-300">
             Must be at least 8 characters with uppercase, lowercase, and numbers
           </p>
         </div>
@@ -210,7 +234,7 @@ export function UserRegistrationForm() {
         <button
           type="submit"
           disabled={createUser.isPending}
-          className="w-full bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed"
+          className="w-full bg-indigo-600 text-white py-2 px-4 rounded-md hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed"
         >
           {createUser.isPending ? "Creating Account..." : "Create Account"}
         </button>
@@ -219,21 +243,21 @@ export function UserRegistrationForm() {
       {/* Loading State */}
       {createUser.isPending && (
         <div className="mt-4 text-center">
-          <p className="text-sm text-gray-600">Creating your account...</p>
+          <p className="text-sm text-gray-300">Creating your account...</p>
         </div>
       )}
 
       {/* Success Message */}
       {createUser.isSuccess && (
-        <div className="mt-4 p-3 bg-green-100 border border-green-400 text-green-700 rounded">
+        <div className="mt-4 p-3 bg-green-100/20 border border-green-400/50 text-green-300 rounded" role="alert">
           Account created successfully!
         </div>
       )}
 
       {/* Error Message */}
       {createUser.isError && (
-        <div className="mt-4 p-3 bg-red-100 border border-red-400 text-red-700 rounded">
-          {createUser.error.message}
+        <div className="mt-4 p-3 bg-red-100/20 border border-red-400/50 text-red-300 rounded" role="alert">
+          Registration failed: {createUser.error.message}
         </div>
       )}
     </div>

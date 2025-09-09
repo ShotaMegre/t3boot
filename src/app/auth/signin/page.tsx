@@ -3,6 +3,7 @@
 import { signIn, getSession } from "next-auth/react";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 
 export default function SignIn() {
   const [email, setEmail] = useState("");
@@ -48,17 +49,10 @@ export default function SignIn() {
             Sign in to your account
           </h2>
           <p className="mt-2 text-center text-sm text-gray-300">
-            Use the demo credentials below
+            Welcome back to HPN&apos;s Hyperautomation Portal
           </p>
         </div>
         
-        <div className="rounded-md bg-blue-50/10 p-4">
-          <div className="text-sm text-blue-200">
-            <p className="font-semibold">Demo Accounts:</p>
-            <p>admin@example.com / password123</p>
-            <p>user@example.com / password123</p>
-          </div>
-        </div>
 
         <form className="mt-8 space-y-6" onSubmit={handleSubmit}>
           <div className="space-y-4">
@@ -112,6 +106,19 @@ export default function SignIn() {
             </button>
           </div>
         </form>
+
+        {/* Navigation to Registration */}
+        <div className="text-center mt-4">
+          <p className="text-sm text-gray-300">
+            Don&apos;t have an account?{" "}
+            <Link 
+              href="/auth/register" 
+              className="font-medium text-indigo-400 hover:text-indigo-300 transition-colors"
+            >
+              Create one here
+            </Link>
+          </p>
+        </div>
       </div>
     </div>
   );
