@@ -179,7 +179,8 @@ export const userRouter = createTRPCRouter({
         }
 
         // Return user data without password and ensure email is not null
-        const { password, ...sanitizedUser } = user;
+        // eslint-disable-next-line @typescript-eslint/no-unused-vars
+        const { password: _, ...sanitizedUser } = user;
         const userWithEmail = {
           ...sanitizedUser,
           email: sanitizedUser.email!,

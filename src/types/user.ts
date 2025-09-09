@@ -56,7 +56,7 @@ export const SignInUserSchema = z.object({
  */
 export const PublicUserSchema = z.object({
   id: z.string(),
-  email: z.string().email().nullable(),
+  email: z.string().email(),
   name: z.string().nullable(),
   emailVerified: z.date().nullable(),
   image: z.string().nullable(),
